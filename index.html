@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Eco-Warriors — SPA (Single File)</title>
+  <style>
+    :root{
+      --primary:#2f8b57; --accent:#17a2b8; --gold:#ffc107; --bg:#f2fbf4;
+      --card:#ffffff; --muted:#6b7280; --danger:#dc3545;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background:var(--bg); color:#0f172a;}
+    header{background:linear-gradient(90deg,var(--primary), #3aa06a); color:white; padding:12px 18px; position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;}
+    header .brand{font-weight:700; font-size:1.05rem}
+    header nav{display:flex; gap:12px; align-items:center}
+    header nav button{background:transparent;border:none;color:white;cursor:pointer;padding:8px 12px;border-radius:8px;font-weight:600}
+    header nav button:hover{background:rgba(255,255,255,0.08)}
+    .container{max-width:1100px;margin:24px auto;padding:12px}
+    .hidden{display:none}
+    .card{background:var(--card); border-radius:12px; padding:16px; box-shadow:0 6px 20px rgba(15,23,42,0.06)}
+    .row{display:flex; gap:12px}
+    .col{flex:1}
+    .btn{background:var(--primary); color:white; padding:10px 14px; border-radius:10px; border:none; cursor:pointer}
+    .btn.secondary{background:var(--accent)}
+    .btn.ghost{background:transparent;border:1px solid #e6f4ee;color:var(--muted)}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6f4ee}
+    h2{margin:6px 0 10px 0;color:var(--primary)}
+    .small{font-size:0.9rem;color:var(--muted)}
+    .stat-grid{display:flex;gap:12px}
+    .stat{flex:1;padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#f6fff6);text-align:center}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:8px;border-bottom:1px solid #eef7ef;text-align:left}
+    /* bins & trash */
+    .bins{display:flex;gap:12px;margin-top:12px}
+    .bin{flex:1;padding:12px;border-radius:10px;border:2px dashed #dceedd;background:#f6fff6;min-height:120px}
+    .item{padding:8px 10px;border-radius:8px;background:white;margin:8px 0;border:1px solid #e6f4ee;cursor:grab}
+    /* tap game */
+    #tap-bar { position:absolute; left:0; top:0; height:100%; width:6%; background:var(--primary); transition:left 0.03s;}
+    @media (max-width:900px){
+      .row{flex-direction:column}
+      .stat-grid{flex-direction:column}
+      .bins{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">GreenQuest 🌿</div>
+    <nav id="top-nav">
+      <button data-view="dashboard">Dashboard</button>
+      <button data-view="modules">Modules</button>
+      <button data-view="challenges">Challenges</button>
+      <button data-view="games">Mini Games</button>
+      <button data-view="community">Community</button>
+      <button data-view="leaderboard">Leaderboard</button>
+      <button id="nav-profile">Profile</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- LOGIN -->
+    <section id="view-login" class="card">
+      <h2>Welcome to Eco-Warriors</h2>
+      <p class="small">Enter a username to begin. Progress is saved locally in your browser.</p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <input id="username" placeholder="Type a username (e.g., Manasa)" />
+        <button id="btn-start" class="btn">Start</button>
+      </div>
+      <div style="margin-top:14px" class="small">Tip: open the Leaderboard to see previously saved players on this device.</div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <h2 id="welcome-msg">Hello, Eco-Warrior</h2>
+          <div id="welcome-sub" class="small">Learn, play and contribute — earn EcoPoints!</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">EcoPoints</div>
+          <div style="font-weight:700;font-size:1.2rem" id="dash-points">0</div>
+          <div style="margin-top:8px">
+            <button id="btn-logout" class="btn ghost">Logout</button>
+          </div>
+        </div>
+      </div>
+      <hr style="margin:12px 0">
+      <div class="row">
+        <div class="col card">
+          <h3>Modules</h3>
+          <p class="small">Complete short quizzes to unlock next levels.</p>
+          <div style="margin-top:8px">
+            <div><strong>Level 1:</strong> Waste Management — <span id="stat-mod1" class="small">Not started</span></div>
+            <div><strong>Level 2:</strong> Biodiversity — <span id="stat-mod2" class="small">Locked</span></div>
+            <div><strong>Level 3:</strong> Renewable Energy — <span id="stat-mod3" class="small">Locked</span></div>
+          </div>
+          <div style="margin-top:10px"><button id="open-modules" class="btn">Open Modules</button></div>
+        </div>
+        <div class="col card">
+          <h3>Mini Games</h3>
+          <p class="small">Play to earn bonus EcoPoints — every game gives small rewards.</p>
+          <div style="margin-top:10px"><button id="open-games" class="btn secondary">Play Mini Games</button></div>
+        </div>
+        <div class="col card">
+          <h3>Community</h3>
+          <p class="small">Announcements & local events (device-local).</p>
+          <div style="margin-top:10px"><button id="open-community" class="btn ghost">Open Community</button></div>
+        </div>
+      </div>
+      <div style="margin-top:12px" class="stat-grid">
+        <div class="stat"><div class="small">Players on device</div><div id="stat-count">0</div></div>
+        <div class="stat"><div class="small">Announcements</div><div id="stat-ann-count">0</div></div>
+        <div class="stat"><div class="small">Mini Games</div><div>3</div></div>
+      </div>
+    </section>
+
+    <!-- MODULES -->
+    <section id="view-modules" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Modules & Quizzes</h2>
+        <div><button id="modules-back" class="btn ghost">Back</button></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px" class="card">
+          <h3>Level 1 — Waste Management</h3>
+          <p class="small">Basics of recycling, composting and reduce/reuse.</p>
+          <div style="margin-top:8px"><button data-level="1" class="btn start-quiz">Start Quiz (5)</button></div>
+        </div>
+        <div style="flex:1;min-width:220px" class="card">
+          <h3>Level 2 — Biodiversity</h3>
+          <p class="small">Why biodiversity matters and protection basics.</p>
+          <div style="margin-top:8px"><button data-level="2" class="btn start-quiz">Start Quiz (5)</button></div>
+        </div>
+        <div style="flex:1;min-width:220px" class="card">
+          <h3>Level 3 — Renewable Energy</h3>
+          <p class="small">Solar, wind and other green energy topics.</p>
+          <div style="margin-top:8px"><button data-level="3" class="btn start-quiz">Start Quiz (5)</button></div>
+        </div>
+      </div>
+      <div id="quiz-panel" class="card hidden" style="margin-top:12px">
+        <h3 id="quiz-title"></h3>
+        <div id="quiz-questions"></div>
+        <div style="margin-top:12px;display:flex;gap:8px"><button id="quiz-submit" class="btn secondary">Submit</button><button id="quiz-cancel" class="btn ghost">Cancel</button></div>
+      </div>
+    </section>
+
+    <!-- CHALLENGES (Comprehensive) -->
+    <section id="view-challenges" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Comprehensive Challenge</h2>
+        <div><button id="challenges-back" class="btn ghost">Back</button></div>
+      </div>
+      <p class="small">Complete all modules (3) to unlock a 5-question comprehensive quiz.</p>
+      <div style="margin-top:12px"><button id="open-comp" class="btn secondary">Start Comprehensive Quiz</button></div>
+      <div id="comp-panel" class="card hidden" style="margin-top:12px">
+        <h3>Comprehensive Quiz</h3>
+        <div id="comp-questions"></div>
+        <div style="margin-top:12px;display:flex;gap:8px"><button id="comp-submit" class="btn secondary">Submit</button><button id="comp-cancel" class="btn ghost">Cancel</button></div>
+      </div>
+    </section>
+
+    <!-- MINI GAMES -->
+    <section id="view-games" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Mini Games</h2>
+        <div><button id="games-back" class="btn ghost">Back</button></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+        <div style="flex:1;min-width:260px" class="card">
+          <h3>♻️ Trash Sorter</h3>
+          <p class="small">Drag items to correct bins. +10 per correct, bonus when all sorted.</p>
+          <div style="margin-top:8px"><button id="play-trash" class="btn">Play Trash Sorter</button></div>
+        </div>
+        <div style="flex:1;min-width:260px" class="card">
+          <h3>💧 Tap Saver</h3>
+          <p class="small">Stop the moving bar inside the green zone. +40 on success.</p>
+          <div style="margin-top:8px"><button id="play-tap" class="btn secondary">Play Tap Saver</button></div>
+        </div>
+        <div style="flex:1;min-width:260px" class="card">
+          <h3>✊✋✌️ Rock Paper Scissors</h3>
+          <p class="small">Play vs. computer — win to score +30 EcoPoints!</p>
+          <div style="margin-top:8px"><button id="play-rps" class="btn">Play Rock Paper Scissors</button></div>
+        </div>
+      </div>
+      <!-- Trash UI -->
+      <div id="trash-game" class="card hidden" style="margin-top:12px">
+        <h3>Trash Sorter</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <div id="trash-items"></div>
+            <div style="margin-top:8px"><button id="trash-shuffle" class="btn ghost">Shuffle</button></div>
+          </div>
+          <div style="flex:2;min-width:240px">
+            <div class="bins">
+              <div class="bin" data-bin="paper"><strong>Paper</strong><div class="small">Newspapers, cardboard</div></div>
+              <div class="bin" data-bin="plastic"><strong>Plastic</strong><div class="small">Bottles, containers</div></div>
+              <div class="bin" data-bin="organic"><strong>Organic</strong><div class="small">Food waste</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Tap UI -->
+      <div id="tap-game" class="card hidden" style="margin-top:12px">
+        <h3>Tap Saver</h3>
+        <div>
+          <div style="position:relative;height:30px;background:#eaf7ef;border-radius:20px;overflow:hidden">
+            <div id="tap-bar"></div>
+            <!-- green zone -->
+            <div style="position:absolute;left:32%;top:0;height:100%;width:36%;background:rgba(34,197,94,0.14)"></div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button id="tap-start" class="btn">Start</button>
+            <button id="tap-stop" class="btn ghost">Stop Leak</button>
+            <button id="tap-reset" class="btn ghost">Reset</button>
+          </div>
+          <div style="margin-top:8px" class="small">Score: <span id="tap-score">0</span></div>
+        </div>
+      </div>
+      <!-- Rock Paper Scissors UI -->
+      <div id="rps-game" class="card hidden" style="margin-top:12px">
+        <h3>Rock Paper Scissors</h3>
+        <div style="margin-bottom:10px;">
+          <button class="btn" data-rps="rock">Rock</button>
+          <button class="btn secondary" data-rps="paper">Paper</button>
+          <button class="btn ghost" data-rps="scissors">Scissors</button>
+        </div>
+        <div id="rps-status" class="small"></div>
+        <div style="margin-top:8px" class="small">Score: <span id="rps-score">0</span></div>
+      </div>
+    </section>
+
+    <!-- COMMUNITY -->
+    <section id="view-community" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Community Announcements</h2>
+        <div><button id="community-back" class="btn ghost">Back</button></div>
+      </div>
+      <div id="ann-list" style="margin-top:12px"></div>
+      <div class="card" style="margin-top:12px">
+        <h3>Post an Announcement (device-local)</h3>
+        <input id="ann-title" placeholder="Title" />
+        <textarea id="ann-body" style="margin-top:8px" rows="3" placeholder="Details..."></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px">
+          <button id="ann-post" class="btn">Post</button>
+          <button id="ann-clear" class="btn ghost">Clear All</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="view-leaderboard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Leaderboard</h2>
+        <div><button id="leaderback" class="btn ghost">Back</button></div>
+      </div>
+      <div style="margin-top:12px">
+        <table>
+          <thead><tr><th>Rank</th><th>Player</th><th>Points</th><th>Modules</th></tr></thead>
+          <tbody id="leader-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="view-profile" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Your Profile</h2>
+        <div><button id="profile-back" class="btn ghost">Back</button></div>
+      </div>
+      <div style="margin-top:12px">
+        <p><strong>Username:</strong> <span id="profile-name">-</span></p>
+        <p><strong>EcoPoints:</strong> <span id="profile-points">0</span></p>
+        <p><strong>Modules:</strong> <span id="profile-modules">0</span>/3</p>
+        <div style="margin-top:8px"><button id="reset-my" class="btn ghost">Reset My Progress</button></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* ------------------- Storage Keys & Helpers ------------------- */
+const USR_KEY = 'eco_users_v2';
+const CUR_KEY = 'eco_current_v2';
+const ANN_KEY = 'eco_ann_v2';
+
+function load(key, fallback){ try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch(e){ return fallback; } }
+function save(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){} }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+
+/* ------------------- Default Data ------------------- */
+let users = load(USR_KEY, [{name:'Anya',points:2500,modules:3},{name:'Ben',points:1800,modules:2}]);
+let current = load(CUR_KEY, null);
+let anns = load(ANN_KEY, [
+  {title:'Tree Planting Day', body:'Sat Nov 22 — Join at City Park, 9 AM', ts: Date.now()-86400000},
+  {title:'Plastic Clean-Up', body:'Log collected plastic by Nov 15 to win points', ts: Date.now()-3600000}
+]);
+
+/* ------------------- UI View Helpers ------------------- */
+function showView(name){
+  document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+  const el = document.getElementById('view-' + name);
+  if(el) el.classList.remove('hidden');
+  refreshHeaderStats();
+}
+function refreshHeaderStats(){
+  document.getElementById('stat-count').textContent = users.length;
+  document.getElementById('stat-ann-count').textContent = anns.length;
+}
+
+/* ------------------- Init ------------------- */
+document.addEventListener('DOMContentLoaded', ()=> {
+  // top nav buttons
+  document.querySelectorAll('header nav button[data-view]').forEach(b=>{
+    b.addEventListener('click', ()=> {
+      const v = b.getAttribute('data-view');
+      if(v === 'dashboard') {
+        if(!ensureLoggedIn()) return;
+        showView('dashboard');
+      } else if(v === 'leaderboard'){
+        renderLeaderboard();
+        showView('leaderboard');
+      } else {
+        if(!ensureLoggedIn()) return;
+        showView(v);
+      }
+    });
+  });
+
+  // Start/Login
+  document.getElementById('btn-start').addEventListener('click', ()=> {
+    const name = (document.getElementById('username').value || '').trim();
+    if(!name) return alert('Enter a username.');
+    // find or create
+    let u = users.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if(!u){ u = {name, points:0, modules:0}; users.push(u); save(USR_KEY, users); }
+    current = {...u};
+    save(CUR_KEY, current);
+    updateDashboard();
+    showView('dashboard');
+  });
+
+  // logout
+  document.getElementById('btn-logout').addEventListener('click', ()=> {
+    if(!current) return;
+    // sync current into users array
+    const idx = users.findIndex(u => u.name === current.name);
+    if(idx >= 0) users[idx] = {name: current.name, points: current.points, modules: current.modules};
+    else users.push({name: current.name, points: current.points, modules: current.modules});
+    save(USR_KEY, users);
+    current = null; save(CUR_KEY, null);
+    showView('login');
+    refreshHeaderStats();
+  });
+
+  // open modules
+  document.getElementById('open-modules').addEventListener('click', ()=> { if(!ensureLoggedIn()) return showView('modules'); });
+  document.getElementById('open-games').addEventListener('click', ()=> { if(!ensureLoggedIn()) return showView('games'); });
+  document.getElementById('open-community').addEventListener('click', ()=> { if(!ensureLoggedIn()) return (renderAnns(), showView('community')); });
+
+  // modules back
+  document.getElementById('modules-back').addEventListener('click', ()=> showView('dashboard'));
+
+  // start quiz buttons
+  document.querySelectorAll('.start-quiz').forEach(b=>{
+    b.addEventListener('click', ()=> {
+      if(!ensureLoggedIn()) return;
+      const lvl = Number(b.dataset.level);
+      if(lvl > (current.modules + 1)) return alert('Locked. Complete previous modules first.');
+      startModuleQuiz(lvl);
+    });
+  });
+
+  // quiz submit/cancel
+  document.getElementById('quiz-cancel').addEventListener('click', ()=> document.getElementById('quiz-panel').classList.add('hidden'));
+  document.getElementById('quiz-submit').addEventListener('click', submitModuleQuiz);
+
+  // comp challenge
+  document.getElementById('open-comp').addEventListener('click', ()=> {
+    if(!ensureLoggedIn()) return;
+    if(current.modules < 3) return alert('Complete all modules (3) to unlock the comprehensive quiz.');
+    startComprehensive();
+  });
+  document.getElementById('challenges-back').addEventListener('click', ()=> showView('dashboard'));
+  document.getElementById('comp-cancel').addEventListener('click', ()=> document.getElementById('comp-panel').classList.add('hidden'));
+  document.getElementById('comp-submit').addEventListener('click', submitComprehensive);
+
+  // mini games open
+  document.getElementById('play-trash').addEventListener('click', ()=> { if(!ensureLoggedIn()) return; showView('games'); openTrash(); });
+  document.getElementById('play-tap').addEventListener('click', ()=> { if(!ensureLoggedIn()) return; showView('games'); openTap(); });
+  document.getElementById('play-rps').addEventListener('click', ()=> {
+    if(!ensureLoggedIn()) return;
+    showView('games');
+    openRPS();
+  });
+
+  // games back
+  document.getElementById('games-back').addEventListener('click', ()=> showView('dashboard'));
+
+  // trash interactions
+  document.getElementById('trash-shuffle').addEventListener('click', renderTrash);
+  document.getElementById('ann-post').addEventListener('click', postAnnouncement);
+  document.getElementById('ann-clear').addEventListener('click', clearAnns);
+  document.getElementById('community-back').addEventListener('click', ()=> showView('dashboard'));
+  document.getElementById('leaderback').addEventListener('click', ()=> showView('dashboard'));
+  document.getElementById('profile-back').addEventListener('click', ()=> showView('dashboard'));
+  document.getElementById('nav-profile').addEventListener('click', ()=> { if(!ensureLoggedIn()) return; showView('profile'); renderProfile(); });
+
+  document.getElementById('reset-my').addEventListener('click', ()=> {
+    if(!current) return;
+    if(!confirm('Reset your points & modules to 0?')) return;
+    current.points = 0; current.modules = 0; save(CUR_KEY, current);
+    // update users array
+    const ix = users.findIndex(u => u.name === current.name);
+    if(ix>=0){ users[ix] = {name:current.name, points:0, modules:0}; save(USR_KEY, users); }
+    updateDashboard();
+    alert('Progress reset.');
+  });
+
+  // init UI
+  refreshHeaderStats();
+  if(current) { updateDashboard(); showView('dashboard'); } else showView('login');
+  renderAnns();
+  renderLeaderboard();
+});
+
+/* ------------------- Ensure login ------------------- */
+function ensureLoggedIn(){ if(!current){ alert('Please login first.'); showView('login'); return false; } return true; }
+
+/* ------------------- Dashboard Update ------------------- */
+function updateDashboard(){
+  if(!current) return;
+  document.getElementById('welcome-msg').textContent = `Hello, ${current.name}!`;
+  document.getElementById('dash-points').textContent = current.points;
+  document.getElementById('stat-mod1').textContent = current.modules >= 1 ? 'Completed' : 'Not started';
+  document.getElementById('stat-mod2').textContent = current.modules >= 2 ? 'Completed' : (current.modules >= 1 ? 'Ready' : 'Locked');
+  document.getElementById('stat-mod3').textContent = current.modules >= 3 ? 'Completed' : (current.modules >= 2 ? 'Ready' : 'Locked');
+  document.getElementById('stat-count').textContent = users.length;
+  document.getElementById('stat-ann-count').textContent = anns.length;
+  save(CUR_KEY, current);
+}
+
+/* ------------------- Module Quiz Logic ------------------- */
+const moduleData = {
+  1: {title:'Waste Management', questions:[
+    {q:'Which is part of the 3Rs?', opts:['Reduce','Refill','Pollute','Burn'], a:'Reduce'},
+    {q:'Best for food waste?', opts:['Incineration','Composting','Recycling','Burial'], a:'Composting'},
+    {q:'Which to avoid in bin?', opts:['Aluminum cans','Styrofoam','Cardboard','Glass jars'], a:'Styrofoam'},
+    {q:'Aim of Reduce is to?', opts:['Save money','Decrease waste','Increase landfill','None'], a:'Decrease waste'},
+    {q:'Symbol for recyclable?', opts:['Loop of arrows','Flame','Circle','Crossed bin'], a:'Loop of arrows'}
+  ]},
+  2: {title:'Biodiversity', questions:[
+    {q:'Variety of life is called?', opts:['Biomass','Biodiversity','Biotech','Biopsy'], a:'Biodiversity'},
+    {q:'Major threat to species?', opts:['Habitat loss','Volcano','Tsunami','Migration'], a:'Habitat loss'},
+    {q:'Native species are?', opts:['Introduced by humans','Naturally in region','Only fish','Migratory'], a:'Naturally in region'},
+    {q:'Keystone species does?', opts:['No effect','Alters ecosystem when removed','Only eats insects','Only lives in caves'], a:'Alters ecosystem when removed'},
+    {q:'Invasive example (NA)?', opts:['Zebra mussel','Dolphin','Lion','Oak'], a:'Zebra mussel'}
+  ]},
+  3: {title:'Renewable Energy', questions:[
+    {q:'Non-renewable example?', opts:['Solar','Wind','Natural Gas','Hydro'], a:'Natural Gas'},
+    {q:'Solar energy comes from?', opts:['Moon','Earth core','Sun','Fossil fuels'], a:'Sun'},
+    {q:'Wind energy benefit?', opts:['No GHGs during operation','Always available','Cheap everywhere','Only at night'], a:'No GHGs during operation'},
+    {q:'Hydropower uses?', opts:['Flowing water','Burning wood','Waves','Magnetic field'], a:'Flowing water'},
+    {q:'Carbon neutral means?', opts:['Releasing more CO2','Net-zero CO2','Using carbon','None'], a:'Net-zero CO2'}
+  ]}
+};
+
+let currentQuiz = null;
+function startModuleQuiz(level){
+  currentQuiz = {level, idx:0, correct:0, questions: shuffle(moduleData[level].questions.slice())};
+  document.getElementById('quiz-title').textContent = `Level ${level} — ${moduleData[level].title}`;
+  renderQuizQuestion();
+  document.getElementById('quiz-panel').classList.remove('hidden');
+  showView('modules');
+}
+function renderQuizQuestion(){
+  const q = currentQuiz.questions[currentQuiz.idx];
+  const container = document.getElementById('quiz-questions');
+  container.innerHTML = '';
+  const p = document.createElement('div');
+  p.innerHTML = `<p style="font-weight:600">${currentQuiz.idx+1}. ${escapeHtml(q.q)}</p>`;
+  q.opts.forEach((opt,i)=>{
+    const id = `qopt_${i}`;
+    const div = document.createElement('div');
+    div.innerHTML = `<input type="radio" name="quizopt" id="${id}" value="${escapeHtml(opt)}"> <label for="${id}">${escapeHtml(opt)}</label>`;
+    p.appendChild(div);
+  });
+  container.appendChild(p);
+}
+function submitModuleQuiz(){
+  const sel = document.querySelector('input[name="quizopt"]:checked');
+  if(!sel) return alert('Choose an answer.');
+  const q = currentQuiz.questions[currentQuiz.idx];
+  if(sel.value === q.a) currentQuiz.correct++;
+  currentQuiz.idx++;
+  if(currentQuiz.idx >= currentQuiz.questions.length){
+    // evaluate
+    const correct = currentQuiz.correct;
+    const total = currentQuiz.questions.length;
+    const passed = correct >= 3; // pass threshold
+    if(passed){
+      const reward = 300;
+      current.points += reward;
+      if(current.modules < currentQuiz.level) current.modules = currentQuiz.level;
+      alert(`You scored ${correct}/${total}. You passed! +${reward} EcoPoints.`);
+    } else {
+      alert(`You scored ${correct}/${total}. You did not pass. Need at least 3/5.`);
+    }
+    // sync users list
+    const ix = users.findIndex(u=>u.name === current.name);
+    if(ix>=0) users[ix] = {name:current.name, points:current.points, modules:current.modules};
+    else users.push({name:current.name, points:current.points, modules:current.modules});
+    save(USR_KEY, users);
+    save(CUR_KEY, current);
+    currentQuiz = null;
+    document.getElementById('quiz-panel').classList.add('hidden');
+    updateDashboard();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+/* ------------------- Comprehensive ------------------- */
+function startComprehensive(){
+  // pick one question per module + two random
+  let pool = [];
+  for(let m=1;m<=3;m++) pool = pool.concat(moduleData[m].questions);
+  let chosen = [];
+  // choose one from each module
+  for(let m=1;m<=3;m++){
+    const qset = moduleData[m].questions;
+    chosen.push(qset[Math.floor(Math.random()*qset.length)]);
+  }
+  while(chosen.length < 5) chosen.push(pool[Math.floor(Math.random()*pool.length)]);
+  // render
+  const cont = document.getElementById('comp-questions');
+  cont.innerHTML = '';
+  chosen.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.innerHTML = `<p style="font-weight:600">${i+1}. ${escapeHtml(q.q)}</p>`;
+    q.opts.forEach((opt,j)=>{
+      const id = `comp_${i}_${j}`;
+      div.innerHTML += `<div><input type="radio" name="comp_${i}" id="${id}" value="${escapeHtml(opt)}"> <label for="${id}">${escapeHtml(opt)}</label></div>`;
+    });
+    cont.appendChild(div);
+  });
+  document.getElementById('comp-panel').classList.remove('hidden');
+  showView('challenges');
+  window._compChosen = chosen;
+}
+function submitComprehensive(){
+  const chosen = window._compChosen || [];
+  let correct = 0;
+  for(let i=0;i<chosen.length;i++){
+    const sel = document.querySelector(`input[name="comp_${i}"]:checked`);
+    if(sel && sel.value === chosen[i].a) correct++;
+  }
+  if(correct >= 4){
+    const reward = 800;
+    current.points += reward;
+    current.modules = Math.max(current.modules, 3);
+    alert(`Comprehensive passed! ${correct}/${chosen.length}. +${reward} EcoPoints.`);
+  } else {
+    alert(`Result: ${correct}/${chosen.length}. Need 4/5 to pass.`);
+  }
+  const ix = users.findIndex(u=>u.name === current.name);
+  if(ix>=0) users[ix] = {name:current.name, points:current.points, modules:current.modules};
+  else users.push({name:current.name, points:current.points, modules:current.modules});
+  save(USR_KEY, users); save(CUR_KEY, current);
+  document.getElementById('comp-panel').classList.add('hidden');
+  updateDashboard();
+}
+
+/* ------------------- Mini Games: Trash Sorter ------------------- */
+const trashPool = [
+  {name:'Newspaper',bin:'paper'},
+  {name:'Cardboard Box',bin:'paper'},
+  {name:'Plastic Bottle',bin:'plastic'},
+  {name:'Yogurt Cup',bin:'plastic'},
+  {name:'Banana Peel',bin:'organic'},
+  {name:'Apple Core',bin:'organic'}
+];
+function openTrash(){
+  document.getElementById('trash-game').classList.remove('hidden');
+  document.getElementById('tap-game').classList.add('hidden');
+  document.getElementById('rps-game').classList.add('hidden');
+  renderTrash();
+}
+function renderTrash(){
+  const container = document.getElementById('trash-items');
+  container.innerHTML = '';
+  const list = shuffle(trashPool.slice());
+  list.forEach((it,i)=>{
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.textContent = it.name;
+    div.draggable = true;
+    div.dataset.bin = it.bin;
+    div.id = 'trash_'+i+'_'+Date.now();
+    div.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', div.id); });
+    container.appendChild(div);
+  });
+  document.querySelectorAll('.bin').forEach(bin=>{
+    bin.ondragover = e => e.preventDefault();
+    bin.ondrop = e => {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text/plain');
+      const drag = document.getElementById(id);
+      if(!drag) return;
+      const expected = drag.dataset.bin;
+      const target = bin.dataset.bin;
+      if(expected === target){
+        bin.appendChild(drag);
+        drag.draggable = false;
+        drag.style.background = '#eafff2';
+        current.points += 10;
+        save(CUR_KEY, current);
+        updateDashboard();
+        setTimeout(()=> {
+          const remaining = document.querySelectorAll('#trash-items .item[draggable="true"]').length;
+          if(remaining === 0){
+            alert('Nice! All sorted +60 bonus EcoPoints.');
+            current.points += 60;
+            save(CUR_KEY, current);
+            updateDashboard();
+          }
+        }, 100);
+      } else {
+        alert('Wrong bin! Try again.');
+      }
+    };
+  });
+}
+
+/* ------------------- Mini Games: Tap Saver ------------------- */
+let tapInterval = null, tapPos = 0, tapDir = 1, tapRunning = false;
+function openTap(){
+  document.getElementById('tap-game').classList.remove('hidden');
+  document.getElementById('trash-game').classList.add('hidden');
+  document.getElementById('rps-game').classList.add('hidden');
+  document.getElementById('tap-score').textContent = '0';
+  document.getElementById('tap-bar').style.left = '0%';
+  tapPos = 0; tapDir = 1; tapRunning = false;
+}
+document.getElementById('tap-start').addEventListener('click', ()=> {
+  if(tapRunning) return;
+  tapRunning = true;
+  tapInterval = setInterval(()=> {
+    tapPos += tapDir * 2.4;
+    if(tapPos <= 0){ tapDir = 1; tapPos = 0; }
+    if(tapPos >= 94){ tapDir = -1; tapPos = 94; }
+    document.getElementById('tap-bar').style.left = tapPos + '%';
+  }, 25);
+});
+document.getElementById('tap-stop').addEventListener('click', ()=> {
+  if(!tapRunning) return alert('Start first.');
+  if(tapPos >= 32 && tapPos <= 68){
+    const pts = 40;
+    current.points += pts;
+    save(CUR_KEY, current);
+    updateDashboard();
+    document.getElementById('tap-score').textContent = Number(document.getElementById('tap-score').textContent || 0) + pts;
+    alert('Good timing! +' + pts + ' EcoPoints.');
+  } else {
+    alert('Missed the green zone. Try again.');
+  }
+  clearInterval(tapInterval); tapRunning = false;
+});
+document.getElementById('tap-reset').addEventListener('click', ()=> {
+  clearInterval(tapInterval); tapRunning = false; tapPos = 0; document.getElementById('tap-bar').style.left = '0%'; document.getElementById('tap-score').textContent = '0';
+});
+
+/* ------------------- Mini Games: Rock Paper Scissors ------------------- */
+let rpsScore = 0;
+function openRPS(){
+  document.getElementById('rps-game').classList.remove('hidden');
+  document.getElementById('trash-game').classList.add('hidden');
+  document.getElementById('tap-game').classList.add('hidden');
+  document.getElementById('rps-score').textContent = rpsScore = 0;
+  document.getElementById('rps-status').textContent = '';
+}
+document.querySelectorAll('#rps-game button[data-rps]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const user = btn.dataset.rps;
+    const options = ['rock','paper','scissors'];
+    const ai = options[Math.floor(Math.random()*3)];
+    let msg = `You: ${user}. Computer: ${ai}. `;
+    if(user === ai) msg += 'Draw!';
+    else if(
+        (user==='rock'&&ai==='scissors')||
+        (user==='paper'&&ai==='rock')||
+        (user==='scissors'&&ai==='paper')
+    ) {
+      rpsScore += 30;
+      current.points += 30;
+      save(CUR_KEY,current); updateDashboard();
+      msg += 'You win! +30 EcoPoints.';
+    } else {
+      msg += 'You lose!';
+    }
+    document.getElementById('rps-score').textContent = rpsScore;
+    document.getElementById('rps-status').textContent = msg;
+  });
+});
+
+/* ------------------- Community Announcements ------------------- */
+function renderAnns(){
+  const container = document.getElementById('ann-list');
+  container.innerHTML = '';
+  if(!anns.length) container.innerHTML = '<div class="small">No announcements yet.</div>';
+  anns.slice().reverse().forEach(a=>{
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.style.marginBottom = '8px';
+    d.innerHTML = `<strong>${escapeHtml(a.title)}</strong><div class="small" style="margin-top:6px">${escapeHtml(a.body)}</div><div class="small" style="margin-top:8px;color:var(--muted)">Posted: ${new Date(a.ts).toLocaleString()}</div>`;
+    container.appendChild(d);
+  });
+}
+function postAnnouncement(){
+  if(!ensureLoggedIn()) return;
+  const t = (document.getElementById('ann-title').value || '').trim();
+  const b = (document.getElementById('ann-body').value || '').trim();
+  if(!t || !b) return alert('Provide title and body.');
+  anns.push({title:t, body:b, ts:Date.now(), author: current.name});
+  save(ANN_KEY, anns);
+  document.getElementById('ann-title').value = '';
+  document.getElementById('ann-body').value = '';
+  renderAnns(); refreshHeaderStats();
+}
+function clearAnns(){ if(!confirm('Clear all announcements?')) return; anns = []; save(ANN_KEY, anns); renderAnns(); refreshHeaderStats(); }
+
+/* ------------------- Leaderboard & Profile ------------------- */
+function renderLeaderboard(){
+  users = load(USR_KEY, users);
+  const sorted = users.slice().sort((a,b)=> b.points - a.points);
+  const tbody = document.getElementById('leader-body');
+  tbody.innerHTML = '';
+  sorted.forEach((u,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${escapeHtml(u.name)}${current && current.name===u.name ? ' (You)' : ''}</td><td>${u.points}</td><td>${u.modules||0}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function renderProfile(){
+  if(!current) return;
+  document.getElementById('profile-name').textContent = current.name;
+  document.getElementById('profile-points').textContent = current.points;
+  document.getElementById('profile-modules').textContent = current.modules || 0;
+}
+</script>
+</body>
+</html>
